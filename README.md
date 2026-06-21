@@ -15,6 +15,12 @@ eines **Confidence-Scores**. Für Handwerk, Produktion, Einkauf und Vertrieb.
 ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?logo=sqlite&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-MVP%20%E2%9C%85-22c55e)
 
+<br>
+
+<img src="docs/screenshots/demo.gif" alt="OfferParse AI – Anfrage einfügen, analysieren und strukturieren" width="860">
+
+<sub>🎬 Anfrage einfügen → analysieren → strukturierte Angebotsdaten in Sekunden.</sub>
+
 </div>
 
 ---
@@ -36,6 +42,25 @@ fehleranfällig – wichtige Angaben fehlen oft.
 | `material`      | Edelstahl 1.4571 (V4A)    | `notes`         | geschliffen, 3.1-Zeug.|
 | `diameter`      | 42,4 mm                   | `missingFields` | z. B. „quantity"      |
 | `wallThickness` | 2,6 mm                    | `confidenceScore`| 0–100 %              |
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing.png" alt="Landingpage"><br><sub><b>Landingpage</b> — Headline, Vorher/Nachher, Preise</sub></td>
+    <td width="50%"><img src="docs/screenshots/parse-result.png" alt="Analyse & Bearbeitung"><br><sub><b>Analyse</b> — erkannte Felder bearbeiten & exportieren</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.png" alt="Dashboard"><br><sub><b>Dashboard</b> — Kennzahlen & letzte Anfragen</sub></td>
+    <td><img src="docs/screenshots/history.png" alt="Verlauf"><br><sub><b>Verlauf</b> — Volltextsuche & Filter</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/billing.png" alt="Abo & Tarife"><br><sub><b>Abo &amp; Tarife</b> — Lemon-Squeezy-Tarife</sub></td>
+    <td><img src="docs/screenshots/admin.png" alt="Adminbereich"><br><sub><b>Adminbereich</b> — Nutzer, Abos, Aktivierung</sub></td>
+  </tr>
+</table>
 
 ---
 
