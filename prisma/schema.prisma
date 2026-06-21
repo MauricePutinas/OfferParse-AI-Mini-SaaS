@@ -1,0 +1,144 @@
+// OfferParse AI – Prisma schema
+// SQLite for local development. Swap `provider` to "postgresql" for production.
+// NOTE: SQLite (via Prisma) does not support native enums, so status/role/etc.
+// are stored as Strings with documented allowed values (see comments).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ── Users ────────────────────────────────────────────────────────────────
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  // Role: "USER" | "ADMIN"
+  role         String   @default("USER")
+  // Demo accounts get a small free quota and can't be deleted by quota logic.
+  isDemo       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  parsedRequests ParsedRequest[]
+  subscription   Subscription?
+  exportLogs     ExportLog[]
+
+  @@index([email])
+}
+
+// ── Plans (reference table seeded at setup) ──────────────────────────────
+model Plan {
+  id          String   @id @default(cuid())
+  // "free" | "starter" | "pro" | "business"
+  key         String   @unique
+  name        String
+  description String?
+  priceCents  Int      @default(0)
+  currency    String   @default("EUR")
+  // Monthly analysis quota. null = unlimited.
+  monthlyQuota Int?
+  // Lemon Squeezy variant id for checkout (placeholder, set via env/seed).
+  lemonVariantId String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  subscriptions Subscription[]
+}
+
+// ── Subscriptions ────────────────────────────────────────────────────────
+model Subscription {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  // Status: "active" | "on_trial" | "past_due" | "cancelled" | "expired" | "inactive"
+  status String @default("inactive")
+
+  // Lemon Squeezy identifiers (placeholders until billing is connected).
+  lemonSubscriptionId String?
+  lemonCustomerId     String?
+  lemonVariantId      String?
+  lemonOrderId        String?
+
+  currentPeriodEnd DateTime?
+  renewsAt         DateTime?
+  // Set true when an admin manually activated the plan (no real payment).
+  manualOverride   Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ── Parsed requests (the core extracted data) ────────────────────────────
+model ParsedRequest {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title  String?
+  // Source: "TEXT" | "EMAIL" | "PDF" | "FILE"
+  source String @default("TEXT")
+  // Parser used: "RULE" | "AI"
+  parserMode String @default("RULE")
+
+  // ── Extracted fields (all optional; null = not found) ──
+  companyName   String?
+  contactName   String?
+  email         String?
+  phone         String?
+  material      String?
+  diameter      String?
+  wallThickness String?
+  length        String?
+  quantity      String?
+  deliveryDate  String?
+  standard      String?
+  notes         String?
+
+  // JSON-encoded array of field keys that are missing (e.g. ["email","quantity"]).
+  missingFields String @default("[]")
+  // 0..100 confidence of the extraction.
+  confidenceScore Int  @default(0)
+
+  // Full original input text (truncated/sanitized before storage).
+  originalText String
+
+  // Status: "NEW" | "REVIEWED" | "QUOTED"
+  status String @default("NEW")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  exportLogs ExportLog[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ── Export audit log ─────────────────────────────────────────────────────
+model ExportLog {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  parsedRequestId String?
+  parsedRequest   ParsedRequest? @relation(fields: [parsedRequestId], references: [id], onDelete: SetNull)
+
+  // Format: "CSV" | "JSON" | "NOTE"
+  format String
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
